@@ -41,9 +41,9 @@ export default function DashboardPage() {
 
         <div className="flex items-center gap-4 shrink-0">
           <span className="text-xs text-muted-foreground font-mono hidden sm:block">
-            Last updated: {new Date().toLocaleString("ko-KR", { timeZone: "America/New_York" })} ET
+            일봉 기준 · 실시간 시세 아님
           </span>
-          <div className="w-2 h-2 rounded-full bg-bull animate-pulse-slow" title="Live" />
+
         </div>
       </header>
 
@@ -75,7 +75,7 @@ export default function DashboardPage() {
 
       <footer className="border-t border-[hsl(var(--border))] px-4 md:px-8 py-4 flex items-center justify-between text-xs text-muted-foreground font-mono">
         <span>QuantScreen © 2025 · 투자 참고용 데이터, 투자 손익의 책임은 본인에게 있습니다.</span>
-        <span className="hidden sm:block">Data: Yahoo Finance · yfinance</span>
+        <span className="hidden sm:block">데이터 출처·기준일은 종목 상세에서 확인</span>
       </footer>
 
       {/* 직접 검색 모달 */}
@@ -94,7 +94,7 @@ function RiskGuardInfo() {
     <div className="card-dark p-4 space-y-3">
       <div className="flex items-center gap-2">
         <span className="text-warn text-sm">⚠</span>
-        <h3 className="text-sm font-display font-semibold text-foreground">리스크 가드 필터</h3>
+        <h3 className="text-sm font-display font-semibold text-foreground">리스크 가드 기준 (검증 대기)</h3>
       </div>
       <div className="space-y-2 text-xs font-mono text-muted-foreground">
         {[
@@ -103,7 +103,7 @@ function RiskGuardInfo() {
           { label: "파산위험 제외", desc: ".Q/.E 티커 심볼" },
         ].map((item) => (
           <div key={item.label} className="flex items-start gap-2 p-2 bg-[hsl(var(--muted))] rounded">
-            <span className="text-bull mt-0.5">✓</span>
+            <span className="text-muted-foreground mt-0.5">—</span>
             <div>
               <p className="text-foreground font-semibold">{item.label}</p>
               <p className="text-[10px]">{item.desc}</p>

@@ -31,6 +31,7 @@ function SortIcon({ field, active, direction }: { field: SortField; active: bool
 }
 
 function RiskBadge({ stock }: { stock: StockInfo }) {
+  if (stock.riskScore == null) return <span title="위험도 미확인">—</span>;
   if (stock.riskScore >= 70) return (
     <span className="inline-block w-2 h-2 rounded-full bg-bear" title="고위험" />
   );
@@ -84,6 +85,8 @@ export function StockTable({ themeKey }: StockTableProps) {
       </div>
     );
   }
+
+  if (data?.dataStatus === "unavailable") return <p role="status" className="card-dark p-8 text-sm text-muted-foreground">{data.message}</p>;
 
   return (
     <>
@@ -156,7 +159,7 @@ export function StockTable({ themeKey }: StockTableProps) {
                   <td className="px-3 py-2.5 text-right text-foreground">
                     ${stock.price.toFixed(2)}
                   </td>
-                  <td className={`px-3 py-2.5 text-right font-semibold ${stock.changePercent >= 0 ? "text-bull" : "text-bear"}`}>
+                  <td className={`px-3 py-2.5 text-right font-semibold ${stock.changePercent != null && stock.changePercent >= 0 ? "text-bull" : "text-bear"}`}>
                     {formatPercent(stock.changePercent)}
                   </td>
                   <td className="px-3 py-2.5 text-right text-muted-foreground">

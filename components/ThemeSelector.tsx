@@ -64,10 +64,10 @@ export function ThemeSelector() {
         <div className="flex-1 space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="font-display font-bold text-base text-foreground">
-              {theme.label}
+              {theme.label} · 검증 대기
             </h2>
             <div className="flex flex-wrap gap-1">
-              {theme.criteria.map((c) => (
+              {theme.criteria.filter(c => !c.includes("통과")).map((c) => (
                 <span
                   key={c}
                   className="tag-theme text-[10px]"
@@ -79,7 +79,7 @@ export function ThemeSelector() {
             </div>
           </div>
           <p className="text-xs text-muted-foreground font-mono leading-relaxed">
-            {theme.description}
+            검증된 재무지표와 스크리닝 결과를 준비 중입니다.
           </p>
         </div>
       </motion.div>

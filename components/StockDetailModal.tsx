@@ -35,7 +35,7 @@ export function StockDetailModal({ ticker, onClose }: Props) {
   const [period, setPeriod] = useState<Period>("1y");
   const [tab, setTab] = useState<Tab>("overview");
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ["stock", ticker, period],
     queryFn: () => fetchStockDetail(ticker, period),
   });
@@ -53,7 +53,7 @@ export function StockDetailModal({ ticker, onClose }: Props) {
   });
 
   const priceColor = data
-    ? data.changePercent >= 0
+    ? data.changePercent != null && data.changePercent >= 0
       ? "#00d17a"
       : "#ff4757"
     : "#00d17a";
@@ -96,14 +96,14 @@ export function StockDetailModal({ ticker, onClose }: Props) {
                       className="text-lg font-mono font-bold"
                       style={{ color: priceColor }}
                     >
-                      ${data?.price.toFixed(2)}
+                      {data ? `$${data.price.toFixed(2)}` : "—"}
                     </span>
                     <span
                       className="text-sm font-mono font-semibold"
                       style={{ color: priceColor }}
                     >
-                      {data?.changePercent && data.changePercent >= 0 ? "+" : ""}
-                      {data?.changePercent?.toFixed(2)}%
+                      {data?.changePercent != null && data.changePercent != null && data.changePercent >= 0 ? "+" : ""}
+                      {data?.changePercent != null ? `${data.changePercent.toFixed(2)}%` : "—"}
                     </span>
                   </div>
                   <p className="text-sm text-muted-foreground font-mono mt-0.5">
@@ -121,6 +121,8 @@ export function StockDetailModal({ ticker, onClose }: Props) {
           </div>
 
           <div className="p-5 space-y-4">
+            {isError && <p role="alert">검증된 종목 데이터가 없습니다. 잠시 후 다시 확인해주세요.</p>}
+            {data && <p className="text-xs text-muted-foreground">{data.message} 출처: {data.source} · 거래일: {data.sessionDate} · 기준: {data.lastUpdated}</p>}
             {/* 탭 + 기간 선택 */}
             <div className="flex items-center justify-between gap-2 flex-wrap">
               {/* 탭 */}
@@ -239,7 +241,7 @@ export function StockDetailModal({ ticker, onClose }: Props) {
                       </AreaChart>
                     </ResponsiveContainer>
                   )}
-                  <div className="flex gap-4 mt-1 text-[10px] font-mono text-muted-foreground">
+                  {data?.chartData.some(point => point.ma50 != null || point.ma200 != null) && <div className="flex gap-4 mt-1 text-[10px] font-mono text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <span className="inline-block w-5 h-px bg-warn" style={{ display: "inline-block", verticalAlign: "middle" }} />
                       MA50
@@ -248,9 +250,10 @@ export function StockDetailModal({ ticker, onClose }: Props) {
                       <span className="inline-block w-5 h-px bg-info" style={{ display: "inline-block", verticalAlign: "middle" }} />
                       MA200
                     </span>
-                  </div>
+                  </div>}
                 </div>
 
+                {data?.description && <p className="text-xs text-muted-foreground">{data.description}</p>}
                 {/* Key Metrics */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {[

@@ -17,41 +17,6 @@ const IMPORTANCE_DOT: Record<string, string> = {
   low: "bg-muted-foreground",
 };
 
-const PLACEHOLDER: MarketCalendarEvent[] = [
-  {
-    date: new Date(Date.now() + 1 * 86400000).toISOString().split("T")[0],
-    type: "earnings",
-    title: "NVDA 실적 발표",
-    tickers: ["NVDA"],
-    importance: "high",
-  },
-  {
-    date: new Date(Date.now() + 2 * 86400000).toISOString().split("T")[0],
-    type: "economic",
-    title: "CPI 소비자물가 발표",
-    importance: "high",
-  },
-  {
-    date: new Date(Date.now() + 3 * 86400000).toISOString().split("T")[0],
-    type: "earnings",
-    title: "AAPL, MSFT 실적",
-    tickers: ["AAPL", "MSFT"],
-    importance: "high",
-  },
-  {
-    date: new Date(Date.now() + 5 * 86400000).toISOString().split("T")[0],
-    type: "fomc",
-    title: "FOMC 의사록 공개",
-    importance: "high",
-  },
-  {
-    date: new Date(Date.now() + 7 * 86400000).toISOString().split("T")[0],
-    type: "economic",
-    title: "비농업 고용지수 (NFP)",
-    importance: "high",
-  },
-];
-
 function groupByDate(events: MarketCalendarEvent[]) {
   return events.reduce(
     (acc, evt) => {
@@ -79,10 +44,10 @@ export function MarketCalendar() {
   const { data, isLoading } = useQuery({
     queryKey: ["marketCalendar"],
     queryFn: () => fetchMarketCalendar(10),
-    placeholderData: PLACEHOLDER,
+
   });
 
-  const events = data ?? PLACEHOLDER;
+  const events = data ?? [];
   const grouped = groupByDate(events);
   const sortedDates = Object.keys(grouped).sort();
 
@@ -95,6 +60,7 @@ export function MarketCalendar() {
         </h3>
       </div>
 
+      {!isLoading && events.length === 0 && <p className="p-4 text-xs text-muted-foreground">확인된 일정이 없습니다.</p>}
       <div className="divide-y divide-[hsl(var(--border))]">
         {isLoading
           ? Array.from({ length: 4 }).map((_, i) => (
