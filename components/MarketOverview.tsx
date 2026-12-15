@@ -10,12 +10,8 @@ export function MarketOverview() {
     refetchInterval: 60 * 1000,
   });
 
-  const indices = data?.indices ?? [
-    { symbol: "S&P 500", name: "S&P 500", price: 5432.1, change: 12.3, changePercent: 0.23 },
-    { symbol: "NASDAQ", name: "NASDAQ 100", price: 17123.45, change: -45.2, changePercent: -0.26 },
-    { symbol: "DOW", name: "Dow Jones", price: 39234.56, change: 89.1, changePercent: 0.23 },
-    { symbol: "VIX", name: "VIX", price: 14.32, change: -0.54, changePercent: -3.63 },
-  ];
+  const indices = data?.indices ?? [];
+  if (!indices.length) return <p className="text-xs text-muted-foreground">{isLoading ? "시장 데이터 확인 중..." : "시장지수: 검증된 데이터 없음"}</p>;
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

@@ -27,9 +27,9 @@ export interface StockInfo {
   sector: string;
   industry: string;
   price: number;
-  change: number;
-  changePercent: number;
-  marketCap: number;
+  change: number | null;
+  changePercent: number | null;
+  marketCap: number | null;
   volume: number;
   // Quant metrics
   per?: number | null;
@@ -49,17 +49,19 @@ export interface StockInfo {
   isPennyStock?: boolean;
   isBankruptcyRisk?: boolean;
   isSmallCap?: boolean;
-  riskScore: number; // 0-100
+  riskScore: number | null; // 0-100
   // Theme-specific score
-  themeScore: number;
+  themeScore: number | null;
 }
 
 export interface ThemeResponse {
+  dataStatus?: "unavailable" | "historical";
+  message?: string;
   theme: ThemeKey;
   stocks: StockInfo[];
   totalCount: number;
   filteredCount: number;
-  lastUpdated: string;
+  lastUpdated: string | null;
 }
 
 export interface MarketIndex {
@@ -79,7 +81,7 @@ export interface ExchangeRate {
 export interface MarketBannerData {
   indices: MarketIndex[];
   exchangeRates: ExchangeRate[];
-  lastUpdated: string;
+  lastUpdated: string | null;
 }
 
 export interface MarketCalendarEvent {
@@ -91,6 +93,10 @@ export interface MarketCalendarEvent {
 }
 
 export interface StockDetail extends StockInfo {
+  source?: string;
+  lastUpdated?: string;
+  sessionDate?: string;
+  message?: string;
   description?: string;
   website?: string;
   employees?: number;
