@@ -3,10 +3,20 @@
 import { THEMES, THEME_KEYS } from "@/lib/themes";
 import { useThemeStore } from "@/lib/store";
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { fetchThemeStocks } from "@/lib/api";
 
 export function ThemeSelector() {
   const { activeTheme, setActiveTheme } = useThemeStore();
   const theme = THEMES[activeTheme];
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["theme", activeTheme],
+    queryFn: () => fetchThemeStocks(activeTheme),
+    staleTime: 5 * 60 * 1000,
+  });
+  const status = isLoading ? "조회 중" : isError ? "조회 오류"
+    : data?.dataStatus === "unavailable" ? "자료 부족"
+    : data?.dataStatus === "partial" ? "일부 자료 부족" : "수집 완료";
 
   return (
     <div className="space-y-3">
@@ -19,6 +29,7 @@ export function ThemeSelector() {
             return (
               <button
                 key={key}
+                aria-pressed={isActive}
                 onClick={() => setActiveTheme(key)}
                 className={`
                   relative flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono font-medium
@@ -64,7 +75,7 @@ export function ThemeSelector() {
         <div className="flex-1 space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="font-display font-bold text-base text-foreground">
-              {theme.label} · 검증 대기
+              {theme.label} · {status}
             </h2>
             <div className="flex flex-wrap gap-1">
               {theme.criteria.filter(c => !c.includes("통과")).map((c) => (
@@ -79,10 +90,14 @@ export function ThemeSelector() {
             </div>
           </div>
           <p className="text-xs text-muted-foreground font-mono leading-relaxed">
-            검증된 재무지표와 스크리닝 결과를 준비 중입니다.
+            {theme.description}
           </p>
+          {data?.lastUpdated && <p className="text-[10px] text-muted-foreground font-mono">
+            수집 시각: {new Date(data.lastUpdated).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })}
+          </p>}
         </div>
       </motion.div>
     </div>
   );
 }
+
