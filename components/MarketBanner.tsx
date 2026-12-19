@@ -17,7 +17,7 @@ function TickerItem({
     <span className="inline-flex items-center gap-2 px-4">
       <span className="text-muted-foreground text-[11px] font-mono">{symbol}</span>
       <span className="text-foreground text-[11px] font-mono font-semibold">
-        ${price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        {price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}pt
       </span>
       <span
         className={`text-[11px] font-mono font-semibold ${isUp ? "text-bull" : "text-bear"}`}
@@ -73,3 +73,4 @@ export function MarketBanner() {
     </div>
   );
 }
+

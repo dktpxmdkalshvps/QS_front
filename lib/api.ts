@@ -77,7 +77,7 @@ export async function fetchTechnicalAnalysis(
 
 export async function fetchForecast(
   ticker: string,
-  model: "prophet" | "arima" | "both" = "both",
+  model: "drift" | "arima" | "both" = "both",
   days: number = 7
 ): Promise<ForecastData> {
   const { data } = await apiClient.get<ApiResponse<ForecastData>>(
@@ -108,3 +108,4 @@ export function formatNumber(
   if (value == null) return "—";
   return value.toFixed(decimals);
 }
+

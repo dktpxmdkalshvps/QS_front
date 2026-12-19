@@ -40,13 +40,13 @@ export function StockDetailModal({ ticker, onClose }: Props) {
     queryFn: () => fetchStockDetail(ticker, period),
   });
 
-  const { data: technical, isLoading: techLoading } = useQuery({
+  const { data: technical, isLoading: techLoading, isError: techError } = useQuery({
     queryKey: ["technical", ticker, period],
     queryFn: () => fetchTechnicalAnalysis(ticker, period),
     enabled: tab === "technical",
   });
 
-  const { data: forecast, isLoading: forecastLoading } = useQuery({
+  const { data: forecast, isLoading: forecastLoading, isError: forecastError } = useQuery({
     queryKey: ["forecast", ticker],
     queryFn: () => fetchForecast(ticker, "both", 7),
     enabled: tab === "forecast",
@@ -72,6 +72,9 @@ export function StockDetailModal({ ticker, onClose }: Props) {
 
         {/* Modal */}
         <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${ticker} 상세 분석`}
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 40 }}
@@ -113,6 +116,7 @@ export function StockDetailModal({ ticker, onClose }: Props) {
               )}
             </div>
             <button
+              aria-label="상세 닫기"
               onClick={onClose}
               className="text-muted-foreground hover:text-foreground text-xl leading-none transition-colors"
             >
@@ -216,7 +220,7 @@ export function StockDetailModal({ ticker, onClose }: Props) {
                           fill="url(#colorClose)"
                           dot={false}
                         />
-                        {data?.chartData[0]?.ma50 && (
+                        {data?.chartData.some(point => point.ma50 != null) && (
                           <Area
                             type="monotone"
                             dataKey="ma50"
@@ -227,7 +231,7 @@ export function StockDetailModal({ ticker, onClose }: Props) {
                             strokeDasharray="3 3"
                           />
                         )}
-                        {data?.chartData[0]?.ma200 && (
+                        {data?.chartData.some(point => point.ma200 != null) && (
                           <Area
                             type="monotone"
                             dataKey="ma200"
@@ -272,6 +276,18 @@ export function StockDetailModal({ ticker, onClose }: Props) {
                     </div>
                   ))}
                 </div>
+                {data && <div className="overflow-x-auto">
+                  <table className="w-full text-xs font-mono" aria-label="분기 재무 실적">
+                    <thead><tr><th className="p-2 text-left">실적 기준일</th><th>매출</th><th>영업이익</th><th>순이익</th><th>희석 EPS</th></tr></thead>
+                    <tbody>{Array.from(new Set(Object.values(data.financials).flat().map(p => p.period))).sort().slice(-5).map(period => <tr key={period} className="border-t border-[hsl(var(--border))]">
+                      <td className="p-2">{period}</td>
+                      {(["revenue", "operatingIncome", "netIncome", "eps"] as const).map(key => {
+                        const value = data.financials[key].find(p => p.period === period)?.value;
+                        return <td key={key} className="p-2 text-right">{value == null ? "—" : key === "eps" ? `$${value.toFixed(2)}` : formatMarketCap(value)}</td>;
+                      })}
+                    </tr>)}</tbody>
+                  </table>
+                </div>}
 
                 {/* Market Cap */}
                 {data && (
@@ -298,9 +314,9 @@ export function StockDetailModal({ ticker, onClose }: Props) {
                     ))}
                   </div>
                 ) : technical ? (
-                  <TechnicalChart analysis={technical} />
+                  <><p className="text-xs text-muted-foreground">{technical.message}</p><TechnicalChart analysis={technical} /></>
                 ) : (
-                  <p className="text-sm font-mono text-muted-foreground text-center py-8">
+                  <p role={techError ? "alert" : "status"} className="text-sm font-mono text-muted-foreground text-center py-8">
                     기술분석 데이터를 불러올 수 없습니다.
                   </p>
                 )}
@@ -324,7 +340,7 @@ export function StockDetailModal({ ticker, onClose }: Props) {
                     }))}
                   />
                 ) : (
-                  <p className="text-sm font-mono text-muted-foreground text-center py-8">
+                  <p role={forecastError ? "alert" : "status"} className="text-sm font-mono text-muted-foreground text-center py-8">
                     예측 데이터를 불러올 수 없습니다.
                   </p>
                 )}
@@ -336,3 +352,4 @@ export function StockDetailModal({ ticker, onClose }: Props) {
     </AnimatePresence>
   );
 }
+
