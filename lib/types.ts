@@ -55,7 +55,9 @@ export interface StockInfo {
 }
 
 export interface ThemeResponse {
-  dataStatus?: "unavailable" | "historical";
+  dataStatus?: "unavailable" | "historical" | "partial";
+  evaluatedCount?: number;
+  missingCount?: number;
   message?: string;
   theme: ThemeKey;
   stocks: StockInfo[];
@@ -222,3 +224,4 @@ export interface TableState {
   page: number;
   pageSize: number;
 }
+
