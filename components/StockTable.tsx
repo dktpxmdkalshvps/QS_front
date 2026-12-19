@@ -90,6 +90,7 @@ export function StockTable({ themeKey }: StockTableProps) {
 
   return (
     <>
+      {data?.message && <p role="status" className="card-dark p-3 text-xs text-muted-foreground">{data.message}</p>}
       {/* Controls */}
       <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between">
         <div className="flex items-center gap-3">
@@ -106,7 +107,7 @@ export function StockTable({ themeKey }: StockTableProps) {
         </div>
         <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
           <span>총 {filtered.length}개 종목</span>
-          {data?.filteredCount && (
+          {data?.filteredCount != null && data.filteredCount > 0 && (
             <span className="text-[10px]">
               (필터 전 {data.filteredCount}개)
             </span>
@@ -234,3 +235,4 @@ function TableSkeleton() {
     </div>
   );
 }
+
