@@ -172,6 +172,7 @@ export interface TradingSignal {
 }
 
 export interface TechnicalAnalysis {
+  message?: string;
   ticker: string;
   period: string;
   data: IndicatorPoint[];
@@ -189,11 +190,17 @@ export interface ForecastPoint {
 export interface ForecastModel {
   ticker: string;
   model: string;
+  label?: string;
+  validation?: { sessions: number; mapePercent: number | null; maeDollar: number | null };
   forecast: ForecastPoint[];
   error?: string;
 }
 
 export interface ForecastData {
+  models?: ForecastModel[];
+  drift?: ForecastModel;
+  trainingSessions?: number;
+  message?: string;
   lastPrice: number;
   lastDate: string;
   prophet?: ForecastModel;
