@@ -94,13 +94,13 @@ function RiskGuardInfo() {
     <div className="card-dark p-4 space-y-3">
       <div className="flex items-center gap-2">
         <span className="text-warn text-sm">⚠</span>
-        <h3 className="text-sm font-display font-semibold text-foreground">리스크 가드 기준 (검증 대기)</h3>
+        <h3 className="text-sm font-display font-semibold text-foreground">기본 제외 기준</h3>
       </div>
       <div className="space-y-2 text-xs font-mono text-muted-foreground">
         {[
-          { label: "Penny Stock 제외", desc: "주가 $1.00 미만 종목" },
-          { label: "소형주 제외", desc: "시가총액 $50M 미만" },
-          { label: "파산위험 제외", desc: ".Q/.E 티커 심볼" },
+          { label: "저가 종목 제외", desc: "주가 $5 미만" },
+          { label: "소형주 제외", desc: "시가총액 $3억 미만" },
+          { label: "자기자본 확인", desc: "자기자본이 양수인 종목만 포함" },
         ].map((item) => (
           <div key={item.label} className="flex items-start gap-2 p-2 bg-[hsl(var(--muted))] rounded">
             <span className="text-muted-foreground mt-0.5">—</span>
@@ -114,3 +114,4 @@ function RiskGuardInfo() {
     </div>
   );
 }
+

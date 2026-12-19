@@ -17,7 +17,7 @@ interface ThemeStore {
 }
 
 export const useThemeStore = create<ThemeStore>((set) => ({
-  activeTheme: "undervalued_growth",
+  activeTheme: "bugatti",
   setActiveTheme: (theme) => set({ activeTheme: theme }),
 }));
 
@@ -57,3 +57,4 @@ export const useTableStore = create<TableStore>((set, get) => ({
   setSectorFilter: (s) => set({ sectorFilter: s, page: 1 }),
   setPage: (p) => set({ page: p }),
 }));
+
