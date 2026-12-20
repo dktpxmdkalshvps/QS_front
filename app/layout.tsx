@@ -3,13 +3,13 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 
 export const metadata: Metadata = {
-  title: "QuantScreen | 리스크 필터링 미국 주식 대시보드",
+  title: "QuantScreen | Z-score 연구 대시보드",
   description:
-    "퀀트 지표 기반 9대 투자 테마 분석 & 상장폐지 위험 종목 자동 필터링",
+    "S&P 500 강세 후보·리스크 필터 연구 준비 현황과 기존 종목 분석",
   keywords: "미국주식, 퀀트분석, PER, PEG, ROE, 배당주, 성장주, 투자",
   openGraph: {
     title: "QuantScreen",
-    description: "리스크 필터링 기반 테마별 미국 주식 분석 대시보드",
+    description: "정량 신호와 리스크 필터를 검증하는 개인용 연구 대시보드",
     type: "website",
   },
 };
@@ -22,8 +22,12 @@ export default function RootLayout({
   return (
     <html lang="ko" className="dark">
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          <div role="note" className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm leading-relaxed text-amber-200">실험용 연구 출력입니다. 검증되지 않은 가설에 기반하며 투자 권유나 매매 조언이 아닙니다. 데이터 출처와 기준 시각을 확인하세요.</div>
+          {children}
+        </Providers>
       </body>
     </html>
   );
 }
+

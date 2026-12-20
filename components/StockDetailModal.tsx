@@ -265,8 +265,8 @@ export function StockDetailModal({ ticker, onClose }: Props) {
                     { label: "PEG", value: data?.peg?.toFixed(2) ?? "—" },
                     { label: "PBR", value: data?.pbr?.toFixed(2) ?? "—" },
                     { label: "ROE", value: data?.roe != null ? `${data.roe.toFixed(1)}%` : "—" },
-                    { label: "영업이익률", value: data?.operatingMargin != null ? `${(data.operatingMargin * 100).toFixed(1)}%` : "—" },
-                    { label: "매출성장률", value: data?.revenueGrowth != null ? `${(data.revenueGrowth * 100).toFixed(1)}%` : "—" },
+                    { label: "영업이익률", value: data?.operatingMargin != null ? `${data.operatingMargin.toFixed(1)}%` : "—" },
+                    { label: "매출성장률", value: data?.revenueGrowth != null ? `${data.revenueGrowth.toFixed(1)}%` : "—" },
                     { label: "부채비율", value: data?.debtToEquity?.toFixed(1) ?? "—" },
                     { label: "배당수익률", value: data?.dividendYield != null ? `${(data.dividendYield * 100).toFixed(2)}%` : "—" },
                   ].map((m) => (

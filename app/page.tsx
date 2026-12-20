@@ -1,117 +1,15 @@
-"use client";
-
-import { Suspense } from "react";
-import { MarketBanner } from "@/components/MarketBanner";
-import { ThemeSelector } from "@/components/ThemeSelector";
-import { StockTable } from "@/components/StockTable";
-import { MarketCalendar } from "@/components/MarketCalendar";
-import { MarketOverview } from "@/components/MarketOverview";
-import { TickerSearchBar } from "@/components/TickerSearchBar";
-import { StockDetailModal } from "@/components/StockDetailModal";
-import { useThemeStore, useSearchStore } from "@/lib/store";
-import { Skeleton } from "@/components/ui/Skeleton";
-
-export default function DashboardPage() {
-  const { activeTheme } = useThemeStore();
-  const { searchTicker, setSearchTicker } = useSearchStore();
-
-  return (
-    <div className="min-h-screen flex flex-col">
-      {/* ── Top Ticker Banner ── */}
-      <Suspense fallback={<div className="h-9 shimmer-bg" />}>
-        <MarketBanner />
-      </Suspense>
-
-      {/* ── Header ── */}
-      <header className="border-b border-[hsl(var(--border))] px-4 md:px-8 py-4 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="w-7 h-7 rounded bg-bull flex items-center justify-center">
-            <span className="text-[hsl(var(--background))] text-xs font-bold font-display">Q</span>
-          </div>
-          <span className="font-display font-bold text-xl tracking-tight text-foreground">
-            Quant<span className="text-bull">Screen</span>
-          </span>
-          <span className="hidden md:block text-xs text-muted-foreground font-mono border border-[hsl(var(--border))] px-2 py-0.5 rounded">
-            BETA
-          </span>
-        </div>
-
-        {/* 검색창 */}
-        <TickerSearchBar />
-
-        <div className="flex items-center gap-4 shrink-0">
-          <span className="text-xs text-muted-foreground font-mono hidden sm:block">
-            일봉 기준 · 실시간 시세 아님
-          </span>
-
-        </div>
-      </header>
-
-      <main className="flex-1 px-4 md:px-8 py-6 space-y-6">
-        {/* ── Market Overview Row ── */}
-        <Suspense fallback={<div className="h-24 shimmer-bg rounded-lg" />}>
-          <MarketOverview />
-        </Suspense>
-
-        {/* ── Main Content Grid ── */}
-        <div className="grid grid-cols-1 xl:grid-cols-[1fr_300px] gap-6">
-          {/* Left: Theme + Table */}
-          <div className="space-y-4">
-            <ThemeSelector />
-            <Suspense fallback={<Skeleton rows={10} />}>
-              <StockTable themeKey={activeTheme} />
-            </Suspense>
-          </div>
-
-          {/* Right: Calendar + Info Panel */}
-          <div className="space-y-4">
-            <Suspense fallback={<div className="h-64 shimmer-bg rounded-lg" />}>
-              <MarketCalendar />
-            </Suspense>
-            <RiskGuardInfo />
-          </div>
-        </div>
-      </main>
-
-      <footer className="border-t border-[hsl(var(--border))] px-4 md:px-8 py-4 flex items-center justify-between text-xs text-muted-foreground font-mono">
-        <span>QuantScreen © 2025 · 투자 참고용 데이터, 투자 손익의 책임은 본인에게 있습니다.</span>
-        <span className="hidden sm:block">데이터 출처·기준일은 종목 상세에서 확인</span>
-      </footer>
-
-      {/* 직접 검색 모달 */}
-      {searchTicker && (
-        <StockDetailModal
-          ticker={searchTicker}
-          onClose={() => setSearchTicker(null)}
-        />
-      )}
-    </div>
-  );
+import Link from 'next/link';
+const experiments=[['E0','동일가중 보유','모집단 기준선'],['E1','20일 수익률 순위','단순 모멘텀 비교'],['E2','0.5 × Z20 + 0.5 × Z60','기준 신호 · 상위 10%'],['E3','거래량 비율 Z-score','당일 / 직전 60일 중앙값'],['E4','0.5 × Z(E2) + 0.5 × Z(E3)','가격·거래량 결합']];
+export default function ResearchDashboard(){
+return <div className="min-h-screen">
+<header className="border-b border-[hsl(var(--border))] px-4 py-5 md:px-8 flex flex-wrap justify-between gap-4"><Link href="/" className="font-display text-xl font-bold">Quant<span className="text-bull">Screen</span> <span className="text-xs text-muted-foreground">RESEARCH · v0.4</span></Link><nav aria-label="연구 메뉴" className="flex flex-wrap gap-5 text-sm"><a href="#today">오늘의 후보</a><a href="#filters">리스크 필터</a><a href="#experiments">실험 정의</a><a href="#log">판단 기록</a><Link href="/themes" className="text-bull">기존 테마·종목 분석 →</Link></nav></header>
+<main className="mx-auto max-w-7xl space-y-7 px-4 py-7 md:px-8">
+<section><p className="text-xs text-bull font-mono">A군 · 정량 연구 피드</p><h1 className="mt-2 text-3xl font-display font-semibold">강세 후보를 찾고, 근거를 검증합니다.</h1><p className="mt-3 text-sm text-muted-foreground">목표 모집단 S&P 500 · 정규장 마감 후 일 1회 · USD · 연구 전용</p></section>
+<section aria-label="데이터 준비 상태" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{[['데이터 상태','M0 · 준비 중','공식 연구 실행 전'],['모집단','미확정','구성 이력·상장폐지 가격 필요'],['연구 기준 시각','아직 없음','검증된 공식 실행 없음'],['운영 승격','차단','사전 등록·승격 기준 미확정']].map(([label,value,note])=><div key={label} className="card-dark p-4"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-2 text-lg font-semibold">{value}</p><p className="mt-2 text-xs text-muted-foreground">{note}</p></div>)}</section>
+<div role="status" className="rounded-lg border border-amber-500/30 p-4 text-sm leading-relaxed"><strong className="text-amber-200">후보 산출 대기</strong><p className="mt-2 text-muted-foreground">기존 종목과 Yahoo 이력은 S&P 500 전체 SIP·PIT 데이터로 검증되지 않았습니다. 부분 표본에 전체 시장 순위를 붙이지 않습니다. 아래 표는 공식 연구 실행이 연결될 때까지 비어 있습니다.</p><Link href="/themes" className="mt-3 inline-block text-bull">기존 종목의 가격·예측·기술분석 보기 →</Link></div>
+<section id="today" className="card-dark overflow-hidden scroll-mt-6"><div className="p-5 flex flex-wrap justify-between gap-2"><h2 className="font-semibold">오늘의 후보</h2><span className="text-xs text-muted-foreground">PASS · REJECT · ABSTAIN 모두 추적</span></div><div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="border-y border-[hsl(var(--border))] text-xs text-muted-foreground"><tr>{['순위','종목','E2 점수','Z20 / Z60','R0 / R1','판단·사유','시나리오'].map(s=><th key={s} className="p-4">{s}</th>)}</tr></thead><tbody><tr><td colSpan={7} className="p-10 text-center text-muted-foreground">검증된 실행 없음 · 0개 결과<br/><span className="mt-2 block text-xs">이전 날짜 복제나 샘플 후보를 표시하지 않습니다.</span></td></tr></tbody></table></div></section>
+<div className="grid gap-6 lg:grid-cols-2"><section id="filters" className="card-dark p-5 space-y-4 scroll-mt-6"><h2 className="font-semibold">리스크 필터 · E2에만 적용</h2><div><h3 className="text-sm text-bull">R0 · 적격성</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">시점별 구성원 · 종가 $5 이상 · 20일 평균 거래대금 $2천만 이상 · 최근 60세션 결측 2일 이하 · 거래정지 아님</p></div><div><h3 className="text-sm text-bull">R1 · 변동성·낙폭</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">R0 통과 종목 중 20일 변동성 상위 10% 제외 · 60일 고점 대비 낙폭 30% 초과 제외</p></div><p className="text-xs text-amber-200">미확인 자료는 ABSTAIN. R2~R5는 아직 연결되지 않았습니다.</p></section>
+<section id="experiments" className="card-dark p-5 scroll-mt-6"><h2 className="font-semibold mb-4">실험 정의 · 실행 미등록</h2><div className="space-y-3">{experiments.map(([id,formula,description])=><div key={id} className="flex gap-3 text-sm"><span className="font-mono text-bull">{id}</span><div><p>{formula}</p><p className="text-xs text-muted-foreground">{description}</p></div></div>)}</div><p className="mt-5 text-xs text-muted-foreground">보유 기간 1·5·20세션 · 편도 비용 0·10·20bp (왕복 0·20·40bp)<br/>다음 거래일 시가 진입 · S0 등록 전 성과·승격 판정 없음</p></section></div>
+<section id="log" className="card-dark p-5 scroll-mt-6"><h2 className="font-semibold">판단 기록·검증</h2><p className="mt-3 text-sm text-muted-foreground">아직 연구 실행·결정 로그가 없습니다. 해시 체인, 제외 종목 사후 성과, 노출 일치 대조군은 연결 전입니다.</p><div className="mt-4 flex flex-wrap gap-3 text-xs text-muted-foreground"><span>LLM 비활성</span><span>장중 신호 비활성</span><span>텔레그램 비활성</span><span>운영 제안 비활성</span></div></section>
+</main><footer className="border-t border-[hsl(var(--border))] p-5 text-xs text-muted-foreground">QuantScreen · 개인용 연구 시스템 · 데이터·사전 등록·접근 보호 확인 후 실행</footer></div>;
 }
-
-function RiskGuardInfo() {
-  return (
-    <div className="card-dark p-4 space-y-3">
-      <div className="flex items-center gap-2">
-        <span className="text-warn text-sm">⚠</span>
-        <h3 className="text-sm font-display font-semibold text-foreground">기본 제외 기준</h3>
-      </div>
-      <div className="space-y-2 text-xs font-mono text-muted-foreground">
-        {[
-          { label: "저가 종목 제외", desc: "주가 $5 미만" },
-          { label: "소형주 제외", desc: "시가총액 $3억 미만" },
-          { label: "자기자본 확인", desc: "자기자본이 양수인 종목만 포함" },
-        ].map((item) => (
-          <div key={item.label} className="flex items-start gap-2 p-2 bg-[hsl(var(--muted))] rounded">
-            <span className="text-muted-foreground mt-0.5">—</span>
-            <div>
-              <p className="text-foreground font-semibold">{item.label}</p>
-              <p className="text-[10px]">{item.desc}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
