@@ -47,6 +47,8 @@ type Data = {
   universe: string;
   asof: string;
   latestSession: string;
+  expectedLatestSession?: string;
+  freshnessReason?: string | null;
   fetchedAt: string;
   source: string;
   rosterSource: string;
@@ -332,6 +334,7 @@ export default function Sp500Scanner() {
                 <div>당일 계산 가능: {shown?.evaluatedCount ?? "—"}개</div>
                 <div>출처: {shown?.source || "—"}</div>
                 <div>수집 시각: {shown?.fetchedAt || "—"}</div>
+                <div>최신 완료 거래일: {shown?.expectedLatestSession || "—"}</div>
                 <div>목록 확인: {shown?.rosterObservedAt || "—"}</div>
               </dl>
               {shown && (
@@ -369,7 +372,9 @@ export default function Sp500Scanner() {
                 className="border border-amber-400/50 rounded p-4 text-sm text-amber-200"
               >
                 {shown.dataStatus === "stale"
-                  ? "수집 시각이 96시간을 넘었습니다. 과거 스냅샷입니다."
+                  ? shown.freshnessReason === "missing_latest_session"
+                    ? `최신 거래일 ${shown.expectedLatestSession}이 누락되었습니다. 스냅샷 기준일은 ${shown.latestSession}입니다.`
+                    : "스냅샷 시각이 오래됐거나 올바르지 않습니다. 수집 상태를 확인하세요."
                   : "일부 종목만 수집됐습니다. 결과는 전체 S&P 500을 대표하지 않습니다."}{" "}
                 누락 {Object.keys(shown.errors).length}개.
               </div>
