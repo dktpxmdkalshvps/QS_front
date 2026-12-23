@@ -3,9 +3,9 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 
 export const metadata: Metadata = {
-  title: "QuantScreen | NASDAQ-100 강세 종목 스캐너",
+  title: "QuantScreen | S&P 500 강세 종목 스캐너",
   description:
-    "NASDAQ-100 거래량 Z-score·평균 거래대금 스캐너와 사후 성과 탐색",
+    "S&P 500 거래량 Z-score·평균 거래대금 스캐너와 사후 성과 탐색",
   keywords: "미국주식, 퀀트분석, PER, PEG, ROE, 배당주, 성장주, 투자",
   openGraph: {
     title: "QuantScreen",
