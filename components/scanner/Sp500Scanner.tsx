@@ -1,4 +1,5 @@
 "use client";
+import IntradayScanner from "./IntradayScanner";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { apiClient } from "@/lib/api";
@@ -139,6 +140,7 @@ function Candles({ bars }: { bars: Candle[] }) {
 }
 
 export default function Sp500Scanner() {
+  const [minutes, setMinutes] = useState<15 | 60 | 1440>(1440);
   const [token, setToken] = useState("");
   const [inputToken, setInputToken] = useState("");
   const [data, setData] = useState<Data | null>(null),
@@ -152,7 +154,7 @@ export default function Sp500Scanner() {
     [selected, setSelected] = useState(""),
     [retry, setRetry] = useState(0);
   useEffect(() => {
-    if (!token) { setLoading(false); setData(null); return; }
+    if (!token || minutes !== 1440) { setLoading(false); setData(null); return; }
     const controller = new AbortController();
     setLoading(true);
     setError("");
@@ -189,7 +191,7 @@ export default function Sp500Scanner() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [date, z, adv, cost, ma, selected, retry, token]);
+  }, [date, z, adv, cost, ma, selected, retry, token, minutes]);
   const shown = !loading && !error ? data : null;
   const bars = (shown?.chart || []).map((b) => ({
     ...b,
@@ -227,6 +229,17 @@ export default function Sp500Scanner() {
         ) : <button className="text-sm underline" onClick={() => {
           setToken(""); setData(null); setSelected(""); setError("");
         }}>연구 화면 잠금</button>}
+        <nav aria-label="봉 간격" className="flex gap-2">
+          {([15, 60, 1440] as const).map((m) => (
+            <button key={m} aria-pressed={minutes === m} onClick={() => setMinutes(m)}
+              className={`px-5 py-2 rounded-md text-sm font-semibold ${minutes === m ? "bg-teal-300 text-slate-950" : "bg-slate-800 text-slate-300"}`}>
+              {m === 1440 ? "일봉" : m === 60 ? "1시간봉" : "15분봉"}
+            </button>
+          ))}
+        </nav>
+        {minutes !== 1440 ? (
+          <IntradayScanner key={minutes} minutes={minutes} token={token} />
+        ) : <>
         <div className="rounded-lg border border-amber-400/30 bg-amber-400/5 p-4 text-sm leading-relaxed text-amber-100">
           현재 구성종목 기준 탐색 화면입니다. 과거 시점별 구성 이력이 아니며
           성과는 사후 기술통계입니다. 기관·외국인 수급 대신 종가×거래량으로
@@ -598,6 +611,7 @@ export default function Sp500Scanner() {
             </section>
           </aside>
         </div>
+        </>}
       </main>
     </div>
   );
