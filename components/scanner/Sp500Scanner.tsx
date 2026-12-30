@@ -1,5 +1,4 @@
 "use client";
-import IntradayScanner from "./IntradayScanner";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { apiClient } from "@/lib/api";
@@ -140,7 +139,6 @@ function Candles({ bars }: { bars: Candle[] }) {
 }
 
 export default function Sp500Scanner() {
-  const [minutes, setMinutes] = useState<15 | 60 | 1440>(1440);
   const [token, setToken] = useState("");
   const [inputToken, setInputToken] = useState("");
   const [data, setData] = useState<Data | null>(null),
@@ -154,7 +152,7 @@ export default function Sp500Scanner() {
     [selected, setSelected] = useState(""),
     [retry, setRetry] = useState(0);
   useEffect(() => {
-    if (!token || minutes !== 1440) { setLoading(false); setData(null); return; }
+    if (!token) { setLoading(false); setData(null); return; }
     const controller = new AbortController();
     setLoading(true);
     setError("");
@@ -191,7 +189,7 @@ export default function Sp500Scanner() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [date, z, adv, cost, ma, selected, retry, token, minutes]);
+  }, [date, z, adv, cost, ma, selected, retry, token]);
   const shown = !loading && !error ? data : null;
   const bars = (shown?.chart || []).map((b) => ({
     ...b,
@@ -200,7 +198,7 @@ export default function Sp500Scanner() {
     dollarM: b.dollarVolume / 1e6,
   }));
   return (
-    <div className="min-h-screen bg-[#10171e] text-slate-100">
+    <div className="qs-page min-h-screen">
       <header className="px-5 md:px-8 py-6 border-b border-slate-700/60 flex flex-wrap justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-semibold">
@@ -229,22 +227,24 @@ export default function Sp500Scanner() {
         ) : <button className="text-sm underline" onClick={() => {
           setToken(""); setData(null); setSelected(""); setError("");
         }}>연구 화면 잠금</button>}
-        <nav aria-label="봉 간격" className="flex gap-2">
-          {([15, 60, 1440] as const).map((m) => (
-            <button key={m} aria-pressed={minutes === m} onClick={() => setMinutes(m)}
-              className={`px-5 py-2 rounded-md text-sm font-semibold ${minutes === m ? "bg-teal-300 text-slate-950" : "bg-slate-800 text-slate-300"}`}>
-              {m === 1440 ? "일봉" : m === 60 ? "1시간봉" : "15분봉"}
-            </button>
-          ))}
-        </nav>
-        {minutes !== 1440 ? (
-          <IntradayScanner key={minutes} minutes={minutes} token={token} />
-        ) : <>
         <div className="rounded-lg border border-amber-400/30 bg-amber-400/5 p-4 text-sm leading-relaxed text-amber-100">
           현재 구성종목 기준 탐색 화면입니다. 과거 시점별 구성 이력이 아니며
           성과는 사후 기술통계입니다. 기관·외국인 수급 대신 종가×거래량으로
           근사한 평균 거래대금을 사용합니다.
         </div>
+                <section className="qs-kpi-grid" aria-label="주요 스캔 지표">
+          {[
+            ["스캔 종목", shown ? String(shown.rows.length) : "—"],
+            ["평균 Z-score", shown?.rows.length ? (shown.rows.reduce((sum, row) => sum + row.z20, 0) / shown.rows.length).toFixed(2) : "—"],
+            ["평균 거래대금", shown?.rows.length ? usd(shown.rows.reduce((sum, row) => sum + row.adv20, 0) / shown.rows.length) : "—"],
+            ["5일 초과수익", pct(shown?.stats.meanExcess5Pct)],
+          ].map(([label, value], index) => (
+            <article className="qs-kpi" key={label}>
+              <span aria-hidden="true">{["▥", "↗", "◉", "↗"][index]}</span>
+              <div><p>{label}</p><strong className={index < 2 ? "dot-matrix" : ""}>{value}</strong></div>
+            </article>
+          ))}
+        </section>
         <div className="grid gap-5 xl:grid-cols-[280px_minmax(0,1fr)_minmax(300px,0.9fr)]">
           <aside className="space-y-5">
             <section className="card-dark p-5 space-y-6">
@@ -392,8 +392,8 @@ export default function Sp500Scanner() {
                 누락 {Object.keys(shown.errors).length}개.
               </div>
             )}
-            <section className="card-dark p-5">
-              <h2 className="font-semibold">스캔 종목 5일 성과 분석</h2>
+            <section className="card-dark p-5 qs-market-card">
+              <h2 className="font-semibold">시장 흐름 · 5일 성과 분석</h2>
               <p className="text-xs text-slate-400 mt-2">
                 조건에 맞았던 최근 252세션 종목-일 ·{" "}
                 {shown?.historyStart || "—"}~{shown?.asof || "—"} · 사후 평가
@@ -412,7 +412,7 @@ export default function Sp500Scanner() {
                 ].map(([label, value]) => (
                   <div key={label}>
                     <p className="text-xs text-slate-400">{label}</p>
-                    <p className="mt-3 text-xl md:text-2xl font-semibold">
+                    <p className="mt-3 text-xl md:text-2xl font-semibold dot-matrix">
                       {value}
                     </p>
                   </div>
@@ -423,9 +423,9 @@ export default function Sp500Scanner() {
                 · 미성숙·결측 결과를 0으로 채우지 않습니다.
               </p>
             </section>
-            <section className="card-dark p-5">
+            <section className="card-dark p-5 qs-signal-card">
               <h2 className="font-semibold">
-                조건 구간별 발생 건수·5일 초과수익률
+                신호 강도 · 구간별 발생 건수·5일 초과수익률
               </h2>
               <p className="text-xs text-slate-400 mt-2">
                 서로 겹치지 않는 구간 · 모든 Z/거래대금 구간 탐색 · 가격 $5·추세
@@ -513,7 +513,7 @@ export default function Sp500Scanner() {
                             </span>
                           </button>
                         </td>
-                        <td className="p-3">{r.z20.toFixed(2)}</td>
+                        <td className="p-3 dot-matrix">{r.z20.toFixed(2)}</td>
                         <td className="p-3">{r.volumeRatio.toFixed(2)}×</td>
                         <td className="p-3">{usd(r.adv20)}</td>
                         <td className="p-3">{pct(r.excess5NetPct)}</td>
@@ -611,7 +611,6 @@ export default function Sp500Scanner() {
             </section>
           </aside>
         </div>
-        </>}
       </main>
     </div>
   );
