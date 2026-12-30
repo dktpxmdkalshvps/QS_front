@@ -205,7 +205,7 @@ export default function Sp500Scanner() {
       <header className="qs-header px-4 md:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
         <div className="qs-header-title flex min-w-0 items-center gap-5">
           <Link href="/scanner" aria-label="QuantScreen dashboard" className="shrink-0">
-            <Image src="/QuantScreen-logo.png" alt="QuantScreen" width={498} height={186} className="qs-logo" priority />
+            <Image src="/QuantScreen-logo.svg" alt="QuantScreen" width={498} height={186} className="qs-logo" priority />
           </Link>
           <div className="qs-title-divider hidden sm:block" aria-hidden="true" />
           <div className="min-w-0">
