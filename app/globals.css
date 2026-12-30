@@ -166,17 +166,6 @@ body::before {
   color: #24323c;
   border-color: #d5dfe5 !important;
 }
-.qs-page .bg-\\[\\#17212c\\] { background-color: rgba(255,255,255,.84) !important; }
-.qs-page .bg-slate-900 { background-color: rgba(255,255,255,.84) !important; }
-.qs-page .border-slate-700\\/60, .qs-page .border-slate-700\\/40 { border-color: rgba(83,107,122,.16) !important; }
-.qs-page .bg-teal-400\\/20 {
-  background: linear-gradient(135deg, rgba(210,247,173,.50), rgba(118,220,181,.38)) !important;
-  color: #176b49 !important;
-}
-.qs-page .bg-orange-400\\/20 {
-  background: linear-gradient(135deg, rgba(255,219,176,.52), rgba(255,166,166,.38)) !important;
-  color: #884d38 !important;
-}
 .qs-page .qs-market-card {
   background:
     radial-gradient(ellipse at 24% 20%, rgba(255,224,171,.78), transparent 48%),
@@ -249,3 +238,6 @@ body::before {
   .qs-page .qs-kpi strong { font-size: 19px; }
   .qs-page .qs-kpi p { font-size: 11px; }
 }
+
+.qs-page [class~="bg-teal-400/20"] { background: linear-gradient(135deg, rgba(183,239,140,.30), rgba(92,206,158,.24)) !important; color: #176b49 !important; }
+.qs-page [class~="bg-orange-400/20"] { background: linear-gradient(135deg, rgba(246,193,139,.30), rgba(244,139,145,.22)) !important; color: #884d38 !important; }
