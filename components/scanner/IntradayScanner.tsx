@@ -43,10 +43,10 @@ export default function IntradayScanner({ token, minutes }: { token: string; min
         if (controller.signal.aborted) return;
         setData(null);
         const reason = e.response?.data?.detail;
-        setError(e.response?.status === 401 ? "연구 접근 토큰을 확인하세요."
-          : reason === "Private scanner is not configured" ? "서버의 연구 접근 토큰이 설정되지 않았습니다."
-          : reason === "No completed intraday snapshot" ? "첫 장중 수집이 아직 완료되지 않았습니다."
-          : "장중 데이터를 조회하지 못했습니다. 수집기와 조회 DB 연결을 확인하세요.");
+        setError(e.response?.status === 401 ? "Check the research access token."
+          : reason === "Private scanner is not configured" ? "The server research access token is not configured."
+          : reason === "No completed intraday snapshot" ? "The first intraday collection has not completed yet."
+          : "Could not load intraday data. Check the collector and read-only database connection.");
       }
     }
     refresh();
@@ -54,49 +54,49 @@ export default function IntradayScanner({ token, minutes }: { token: string; min
     return () => { controller.abort(); window.clearInterval(timer); };
   }, [token, minutes, retry]);
 
-  if (!token) return <p>접속 후 장중 연구 데이터를 확인할 수 있습니다.</p>;
+  if (!token) return <p>Connect to view intraday research data.</p>;
   if (error) return <p role="alert" className="card-dark p-5 text-amber-200">
-    {error} <button className="underline ml-2" onClick={() => setRetry(v => v + 1)}>다시 조회</button></p>;
-  if (!data) return <p role="status">확정된 봉을 조회하고 있습니다.</p>;
+    {error} <button className="underline ml-2" onClick={() => setRetry(v => v + 1)}>Refresh</button></p>;
+  if (!data) return <p role="status">Loading the latest completed bar…</p>;
 
   const filtered = data.rows.filter(b => b.z >= z && (!up || b.change > 0));
   return <section className="space-y-5">
     <div className="card-dark p-5 space-y-3">
-      <p className="text-teal-200 text-sm">장중 연구 · {data.source} · 뉴욕 시각(ET) · 최소 16분 지연</p>
+      <p className="text-teal-200 text-sm">Intraday research · {data.source} · New York time (ET) · at least 16 minutes delayed</p>
       <h2 className="text-xl font-semibold">{stamp(data.start)} – {stamp(data.end)}</h2>
-      <p className="text-sm text-slate-300">수집 {stamp(data.collectedAt)} · 봉 종료 후 {data.delayMinutes}분 경과 · 1분마다 조회</p>
-      {minutes === 60 && <p className="text-sm">정규장 개장부터 15분봉 4개씩 합산합니다. 남은 30분은 제외합니다.</p>}
+      <p className="text-sm text-slate-300">Collected {stamp(data.collectedAt)} · {data.delayMinutes} minutes after bar close · refreshes every minute</p>
+      {minutes === 60 && <p className="text-sm">Aggregates four 15-minute bars from the regular-session open. The final 30 minutes are excluded.</p>}
       {data.status === "stale" && <p role="alert" className="text-amber-200">
-        최신 확정 봉({stamp(data.expectedStart)} 시작)이 누락되어 이전 결과를 표시합니다.</p>}
+        The latest completed bar starting at {stamp(data.expectedStart)} is missing. Showing the prior result.</p>}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {[["대상", data.expected], ["계산 가능", data.rows.length], ["봉 누락", data.missing.length],
-          ["기준량 계산 불가", data.unscored.length]].map(([label, value]) =>
-          <div key={label} className="bg-slate-800/70 p-3 rounded-md">
+        {[["Universe", data.expected], ["Scored", data.rows.length], ["Missing bars", data.missing.length],
+          ["Unscored", data.unscored.length]].map(([label, value]) =>
+          <div key={label} className="qs-intraday-kpi p-3 rounded-xl">
             <div className="text-xs text-slate-400">{label}</div>
             <div className="text-2xl tabular-nums">{value}</div>
           </div>)}
       </div>
-      {data.status !== "available" && <p className="text-amber-200">일부 결과가 오래됐거나 불완전합니다.</p>}
+      {data.status !== "available" && <p className="text-amber-200">Some results are stale or incomplete.</p>}
       {[...data.missing, ...data.unscored].length > 0 && <details className="text-sm">
-        <summary className="cursor-pointer">계산에서 제외된 종목</summary>
-        <p>봉 누락 · {data.missing.join(", ") || "없음"}</p>
-        <p>과거 결측 또는 표준편차 0 · {data.unscored.join(", ") || "없음"}</p>
+        <summary className="cursor-pointer">Excluded stocks</summary>
+        <p>Missing bars · {data.missing.join(", ") || "None"}</p>
+        <p>Insufficient history or zero variance · {data.unscored.join(", ") || "None"}</p>
       </details>}
     </div>
     <div className="card-dark p-5 space-y-4">
       <div className="flex flex-wrap gap-5 items-center">
-        <h2 className="font-semibold">거래량 강세 · {filtered.length}개</h2>
-        <label className="text-sm">Z-score {z.toFixed(1)} 이상
+        <h2 className="font-semibold">Volume leaders · {filtered.length} stocks</h2>
+        <label className="text-sm">Z-score {z.toFixed(1)} or more
           <input type="range" min="-5" max="5" step=".1" value={z} onChange={e => setZ(+e.target.value)}
             className="ml-3 align-middle accent-teal-300" /></label>
-        <label className="text-sm"><input type="checkbox" checked={up} onChange={e => setUp(e.target.checked)} /> 양봉만</label>
+        <label className="text-sm"><input type="checkbox" checked={up} onChange={e => setUp(e.target.checked)} /> Bullish bars only</label>
       </div>
-      <p className="text-xs text-slate-400">직전 동일 시간대 20회 평균과 모표준편차 기준 · 등락률은 봉 시가 대비 · 현재 구성종목 기준, 생존편향 미통제</p>
+      <p className="text-xs text-slate-400">Based on the prior 20 matching time slots and population standard deviation · change is from bar open · current roster, survivorship bias not controlled</p>
       <div className="overflow-x-auto">
         <table className="w-full whitespace-nowrap text-sm text-right tabular-nums">
-          <thead className="text-slate-400"><tr>{["종목","Z-score","거래량 배수","거래량","등락률","시가 $","고가 $","저가 $","종가 $"].map(label =>
+          <thead className="text-slate-400"><tr>{["Stock","Z-score","Volume multiple","Volume","Change","Open $","High $","Low $","Close $"].map(label =>
             <th className="p-2 first:text-left" key={label}>{label}</th>)}</tr></thead>
-          <tbody>{filtered.map(b => <tr key={b.ticker} className="border-t border-slate-700">
+          <tbody>{filtered.map(b => <tr key={b.ticker} className="border-t border-slate-200">
             <th className="p-2 text-left">{b.ticker}</th>
             <td className="p-2 text-teal-200">{b.z.toFixed(2)}</td>
             <td className="p-2">{b.ratio.toFixed(2)}×</td>
@@ -106,10 +106,10 @@ export default function IntradayScanner({ token, minutes }: { token: string; min
           </tr>)}</tbody>
         </table>
       </div>
-      {!filtered.length && <p>현재 조건을 충족한 종목이 없습니다.</p>}
+      {!filtered.length && <p>No stocks match the current filters.</p>}
     </div>
     <p className="text-sm text-slate-400">{data.daily
-      ? `최근 일봉 대조 · ${data.daily.date} · 비교 ${data.daily.compared}개 · 차이 ${data.daily.differences}개 · 누락 ${data.daily.missing.length}개`
-      : "일봉 대조 대기 중"} · 정규장 합계와 공급자 일봉은 거래 포함 범위에 따라 다를 수 있습니다.</p>
+      ? `Latest daily comparison · ${data.daily.date} · ${data.daily.compared} compared · ${data.daily.differences} differences · ${data.daily.missing.length} missing`
+      : "Waiting for daily comparison"} · Regular-session totals may differ from vendor daily bars depending on included trades.</p>
   </section>;
 }
