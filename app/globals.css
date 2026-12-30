@@ -252,7 +252,7 @@ body::before {
 body:has(.qs-page)::before { display: none; }
 .qs-page .qs-header {
   min-height: 86px;
-  background: rgba(255,255,255,.64);
+  background: #e4e9ec;
   border-bottom: 1px solid rgba(118,139,153,.20);
 }
 .qs-page .qs-logo {
