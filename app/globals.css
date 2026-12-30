@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Doto:wght@400;500;600;700&family=Gowun+Dodum&family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -138,4 +138,114 @@ body::before {
 .recharts-cartesian-grid-vertical line {
   stroke: hsl(var(--border)) !important;
   stroke-opacity: 0.5 !important;
+}
+
+/* QuantScreen soft glass dashboard */
+.qs-page {
+  background: #EEF2F4;
+  color: #17232d;
+  font-family: "Gowun Dodum", sans-serif;
+}
+.qs-page header {
+  background: rgba(255,255,255,.66);
+  border-color: rgba(118,139,153,.16) !important;
+}
+.qs-page .card-dark {
+  background: rgba(255,255,255,.80) !important;
+  color: #17232d;
+  border: 1px solid rgba(255,255,255,.78);
+  border-radius: 24px;
+  box-shadow: 0 8px 24px rgba(57,78,93,.08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.qs-page .text-slate-100 { color: #17232d !important; }
+.qs-page .text-slate-400 { color: #687783 !important; }
+.qs-page .text-teal-200 { color: #14875f !important; }
+.qs-page input, .qs-page select {
+  color: #24323c;
+  border-color: #d5dfe5 !important;
+}
+.qs-page .bg-\\[\\#17212c\\] { background-color: rgba(255,255,255,.84) !important; }
+.qs-page .bg-slate-900 { background-color: rgba(255,255,255,.84) !important; }
+.qs-page .border-slate-700\\/60, .qs-page .border-slate-700\\/40 { border-color: rgba(83,107,122,.16) !important; }
+.qs-page .bg-teal-400\\/20 {
+  background: linear-gradient(135deg, rgba(210,247,173,.50), rgba(118,220,181,.38)) !important;
+  color: #176b49 !important;
+}
+.qs-page .bg-orange-400\\/20 {
+  background: linear-gradient(135deg, rgba(255,219,176,.52), rgba(255,166,166,.38)) !important;
+  color: #884d38 !important;
+}
+.qs-page .qs-market-card {
+  background:
+    radial-gradient(ellipse at 24% 20%, rgba(255,224,171,.78), transparent 48%),
+    radial-gradient(ellipse at 76% 68%, rgba(65,205,139,.80), transparent 58%),
+    linear-gradient(135deg, #9fe7c4, #55cba0 58%, #a8e8c8) !important;
+  color: white;
+  border-color: rgba(255,255,255,.72);
+}
+.qs-page .qs-market-card .text-slate-400 { color: rgba(255,255,255,.82) !important; }
+.qs-page .qs-signal-card {
+  background:
+    radial-gradient(ellipse at 55% 46%, rgba(255,194,114,.86), transparent 52%),
+    radial-gradient(ellipse at 12% 70%, rgba(255,140,145,.78), transparent 50%),
+    linear-gradient(120deg, #f3b9b0, #f5bd91 52%, #f6a8a4) !important;
+  color: white;
+  border-color: rgba(255,255,255,.72);
+}
+.qs-page .qs-signal-card .text-slate-400 { color: rgba(255,255,255,.84) !important; }
+.qs-page .dot-matrix {
+  font-family: "Doto", "IBM Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .035em;
+  font-weight: 700;
+}
+.qs-page .recharts-cartesian-grid-horizontal line,
+.qs-page .recharts-cartesian-grid-vertical line { stroke: rgba(67,91,107,.15) !important; }
+@media (max-width: 768px) {
+  .qs-page .card-dark { border-radius: 20px; }
+}
+
+.qs-page .qs-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 20px;
+}
+.qs-page .qs-kpi {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 96px;
+  padding: 18px 20px;
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 22px;
+  background: rgba(255,255,255,.80);
+  box-shadow: 0 8px 24px rgba(57,78,93,.07);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.qs-page .qs-kpi > span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 50%;
+  color: #28a954;
+  background: linear-gradient(145deg, rgba(230,255,199,.90), rgba(191,243,217,.72));
+  font-size: 24px;
+}
+.qs-page .qs-kpi p { color: #62717c; font-size: 13px; }
+.qs-page .qs-kpi strong { display: block; margin-top: 4px; color: #17232d; font-size: 25px; }
+@media (max-width: 900px) {
+  .qs-page .qs-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .qs-page .qs-kpi-grid { gap: 8px; }
+  .qs-page .qs-kpi { min-height: 76px; padding: 12px; gap: 8px; border-radius: 18px; }
+  .qs-page .qs-kpi > span { width: 34px; height: 34px; flex-basis: 34px; font-size: 19px; }
+  .qs-page .qs-kpi strong { font-size: 19px; }
+  .qs-page .qs-kpi p { font-size: 11px; }
 }
