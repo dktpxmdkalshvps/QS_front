@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { apiClient } from "@/lib/api";
@@ -47,6 +48,8 @@ type Data = {
   universe: string;
   asof: string;
   latestSession: string;
+  expectedLatestSession?: string;
+  freshnessReason?: string | null;
   fetchedAt: string;
   source: string;
   rosterSource: string;
@@ -83,7 +86,7 @@ function Candles({ bars }: { bars: Candle[] }) {
   if (!bars.length)
     return (
       <p className="text-sm text-muted-foreground p-6">
-        선택된 종목의 가격 이력이 없습니다.
+        Price history is unavailable for the selected stock.
       </p>
     );
   const lo = Math.min(...bars.map((b) => b.low)),
@@ -94,21 +97,21 @@ function Candles({ bars }: { bars: Candle[] }) {
   return (
     <svg
       role="img"
-      aria-label="선택 종목 최근 60세션 조정 OHLC 캔들 차트"
+      aria-label="Adjusted OHLC candlestick chart for the selected stock, last 60 sessions"
       viewBox="0 0 670 210"
       className="w-full"
     >
       {[lo, (lo + hi) / 2, hi].map((v, i) => (
         <g key={i}>
-          <line x1="10" x2="610" y1={y(v)} y2={y(v)} stroke="#26303c" />
-          <text x="615" y={y(v) + 4} fill="#94a3b8" fontSize="10">
+          <line x1="10" x2="610" y1={y(v)} y2={y(v)} stroke="#c8d2d9" />
+          <text x="615" y={y(v) + 4} fill="#61717c" fontSize="10">
             ${v.toFixed(2)}
           </text>
         </g>
       ))}
       {bars.map((b, i) => {
         const x = 15 + i * step;
-        const color = b.close >= b.open ? "#67d6ca" : "#edb36a";
+        const color = b.close >= b.open ? "#20a66a" : "#e66b68";
         return (
           <g key={b.date}>
             <title>
@@ -137,6 +140,9 @@ function Candles({ bars }: { bars: Candle[] }) {
 }
 
 export default function NasdaqScanner() {
+  const [minutes, setMinutes] = useState<15 | 60 | 1440>(1440);
+  const [token, setToken] = useState("");
+  const [inputToken, setInputToken] = useState("");
   const [data, setData] = useState<Data | null>(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
@@ -148,6 +154,7 @@ export default function NasdaqScanner() {
     [selected, setSelected] = useState(""),
     [retry, setRetry] = useState(0);
   useEffect(() => {
+    if (!token || minutes !== 1440) { setLoading(false); setData(null); return; }
     const controller = new AbortController();
     setLoading(true);
     setError("");
@@ -162,22 +169,21 @@ export default function NasdaqScanner() {
             above_ma: ma,
             ticker: selected || undefined,
           },
+          headers: { Authorization: `Bearer ${token}` },
           signal: controller.signal,
         })
         .then((r) => setData(r.data))
         .catch((e) => {
-          if (!controller.signal.aborted) {
-            const detail = e.response?.data?.detail;
-            const message =
-              e.response?.status === 503 && detail === "NASDAQ-100 snapshot unavailable or invalid"
-                ? "백엔드에 NASDAQ-100 가격 스냅샷이 없습니다. NASDAQ 수집·저장 작업을 먼저 완료해야 합니다."
-                : e.response?.status === 503 && detail === "Public market-data source is not enabled"
-                  ? "백엔드의 공개 데이터 공급 설정이 꺼져 있습니다. 운영 설정을 확인해야 합니다."
-                  : e.response?.status === 503
-                    ? "NASDAQ-100 데이터 공급을 사용할 수 없습니다. 백엔드 응답을 확인하세요."
-                    : "조회에 실패했습니다. 날짜·조건을 확인한 뒤 다시 시도하세요.";
-            setError(message);
-          }
+          if (!controller.signal.aborted)
+            setError(
+              e.response?.status === 401
+                ? "The NASDAQ scanner access token is invalid."
+                : e.response?.data?.detail === "NASDAQ Alpaca source is not enabled"
+                ? "NASDAQ Alpaca access is disabled in the backend configuration."
+                : e.response?.status === 503
+                ? "NASDAQ Alpaca data is unavailable. Check the PostgreSQL snapshot and collector status."
+                : "The request failed. Check the date and filters, then try again.",
+            );
         })
         .finally(() => {
           if (!controller.signal.aborted) setLoading(false);
@@ -187,7 +193,7 @@ export default function NasdaqScanner() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [date, z, adv, cost, ma, selected, retry]);
+  }, [date, z, adv, cost, ma, selected, retry, token, minutes]);
   const shown = !loading && !error ? data : null;
   const bars = (shown?.chart || []).map((b) => ({
     ...b,
@@ -196,38 +202,81 @@ export default function NasdaqScanner() {
     dollarM: b.dollarVolume / 1e6,
   }));
   return (
-    <div className="min-h-screen bg-[#10171e] text-slate-100">
-      <header className="px-5 md:px-8 py-6 border-b border-slate-700/60 flex flex-wrap justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-semibold">
-            오늘의 강세 종목은?
-          </h1>
-          <p className="mt-2 text-sm text-slate-400">
-            NASDAQ-100 · 거래량 Z-score·유동성 기반 탐색 스캐너
-          </p>
+    <div className="qs-page min-h-screen">
+      <header className="qs-header px-4 md:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="qs-header-title flex min-w-0 items-center gap-5">
+          <Link href="/scanner" aria-label="QuantScreen dashboard" className="shrink-0">
+            <Image src="/QuantScreen-logo.svg" alt="QuantScreen" width={498} height={186} className="qs-logo" priority />
+          </Link>
+          <div className="qs-title-divider hidden sm:block" aria-hidden="true" />
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight">Today’s Strongest Stocks</h1>
+            <p className="mt-1 text-sm text-slate-400">NASDAQ-100 · Volume-based discovery</p>
+          </div>
         </div>
-        <nav className="flex gap-5 items-center text-sm">
-          <Link href="/research">정량 연구</Link>
-          <Link href="/themes">기존 테마·예측·기술분석</Link>
+        <nav aria-label="Main navigation" className="qs-main-nav flex flex-wrap items-center gap-2 text-sm">
+          <Link href="/scanner" aria-current="page" className="qs-nav-active">Dashboard</Link>
+          <Link href="/research" className="qs-nav-link">Research</Link>
+          <Link href="/themes" className="qs-nav-link">Themes &amp; Analysis</Link>
         </nav>
       </header>
       <main className="p-4 md:p-7 space-y-5">
-        <div className="rounded-lg border border-amber-400/30 bg-amber-400/5 p-4 text-sm leading-relaxed text-amber-100">
-          현재 구성종목 기준 탐색 화면입니다. 과거 시점별 구성 이력이 아니며
-          성과는 사후 기술통계입니다. 기관·외국인 수급 대신 종가×거래량으로
-          근사한 평균 거래대금을 사용합니다.
-        </div>
+        {!token ? (
+          <form className="card-dark p-5 space-y-3" onSubmit={(e) => {
+            e.preventDefault(); if (inputToken.trim()) { setToken(inputToken.trim()); setInputToken(""); }
+          }}>
+            <h2 className="font-semibold">Research access</h2>
+            <p className="text-sm text-slate-400">Enter the research access token configured on the server. It stays in this page’s memory only.</p>
+            <input type="password" autoComplete="off" aria-label="Research access token" value={inputToken}
+              onChange={(e) => setInputToken(e.target.value)} className="rounded border border-slate-600 bg-slate-900 p-2" required />
+            <button className="qs-primary-action rounded px-4 py-2" type="submit">Connect</button>
+          </form>
+        ) : <button className="text-sm underline" onClick={() => {
+          setToken(""); setData(null); setSelected(""); setError("");
+        }}>Lock research view</button>}
+        <p role="note" className="qs-research-note text-xs leading-relaxed">
+          Research use only. This screen uses the current NASDAQ-100 roster and is not point-in-time. Returns are retrospective statistics. Average dollar volume is close × volume, not institutional or foreign investor flow.
+        </p>
+        <nav aria-label="Scan interval" className="qs-interval-nav flex w-fit max-w-full items-center gap-1 rounded-2xl p-1.5">
+          {([15, 60, 1440] as const).map((m) => (
+            <button key={m} type="button" aria-pressed={minutes === m} onClick={() => setMinutes(m)}
+              className={`qs-interval-button ${minutes === m ? "qs-interval-active" : ""}`}>
+              {m === 1440 ? "Daily" : m === 60 ? "1 hour" : "15 min"}
+            </button>
+          ))}
+        </nav>
+        {minutes !== 1440 ? (
+          <section className="card-dark p-5" role="status">
+            <h2 className="font-semibold">Intraday data unavailable</h2>
+            <p className="mt-2 text-sm text-slate-400">
+              Alpaca NASDAQ-100 15-minute and 1-hour collection is not connected yet. Daily data remains available after the access token is verified.
+            </p>
+          </section>
+        ) : <>
+        <section className="qs-kpi-grid" aria-label="Key scan metrics">
+          {[
+            ["Matching stocks", shown ? String(shown.rows.length) : "—"],
+            ["Avg. Z-score", shown?.rows.length ? (shown.rows.reduce((sum, row) => sum + row.z20, 0) / shown.rows.length).toFixed(2) : "—"],
+            ["Avg. dollar volume", shown?.rows.length ? usd(shown.rows.reduce((sum, row) => sum + row.adv20, 0) / shown.rows.length) : "—"],
+            ["5-day excess return", pct(shown?.stats.meanExcess5Pct)],
+          ].map(([label, value], index) => (
+            <article className="qs-kpi" key={label}>
+              <span aria-hidden="true">{["▥", "↗", "◉", "↗"][index]}</span>
+              <div><p>{label}</p><strong className={index < 2 ? "dot-matrix" : ""}>{value}</strong></div>
+            </article>
+          ))}
+        </section>
         <div className="grid gap-5 xl:grid-cols-[280px_minmax(0,1fr)_minmax(300px,0.9fr)]">
           <aside className="space-y-5">
             <section className="card-dark p-5 space-y-6">
-              <h2 className="font-semibold">스캔 조건 및 기준일 선택</h2>
+              <h2 className="font-semibold">Scan filters</h2>
               <label className="block text-sm">
-                거래량 Z-score{" "}
+                Volume Z-score{" "}
                 <strong className="float-right text-teal-200">
-                  {z.toFixed(1)} 이상
+                  {z.toFixed(1)} or more
                 </strong>
                 <input
-                  aria-label="최소 거래량 Z-score"
+                  aria-label="Minimum volume Z-score"
                   type="range"
                   min="-5"
                   max="5"
@@ -237,16 +286,16 @@ export default function NasdaqScanner() {
                   className="w-full mt-4 accent-teal-300"
                 />
                 <span className="block mt-2 text-xs text-slate-400">
-                  당일 거래량을 제외한 직전 20세션 평균·모표준편차 기준
+                  Compared with the prior 20 sessions, excluding the current session.
                 </span>
               </label>
               <label className="block text-sm">
-                20일 평균 거래대금{" "}
+                Avg. dollar volume (USD){" "}
                 <strong className="float-right text-teal-200">
-                  ${adv}M 이상
+                  ${adv}M or more
                 </strong>
                 <input
-                  aria-label="최소 평균 거래대금 백만 달러"
+                  aria-label="Minimum average dollar volume in millions"
                   type="range"
                   min="0"
                   max="500"
@@ -256,13 +305,13 @@ export default function NasdaqScanner() {
                   className="w-full mt-4 accent-teal-300"
                 />
                 <span className="block mt-2 text-xs text-slate-400">
-                  기관·외국인 순매수와 다른 유동성 지표입니다.
+                  A liquidity measure, not investor net buying.
                 </span>
               </label>
               <label className="block text-sm">
-                조회 기준일
+                As of
                 <select
-                  aria-label="조회 기준일"
+                  aria-label="As of"
                   value={date}
                   onChange={(e) => {
                     setDate(e.target.value);
@@ -270,7 +319,7 @@ export default function NasdaqScanner() {
                   }}
                   className="mt-2 w-full rounded border border-slate-600 bg-[#17212c] p-2"
                 >
-                  <option value="">최근 완료 거래일</option>
+                  <option value="">Latest completed session</option>
                   {data?.dates.map((d) => (
                     <option value={d} key={d}>
                       {d}
@@ -285,12 +334,12 @@ export default function NasdaqScanner() {
                   onChange={(e) => setMa(e.target.checked)}
                   className="accent-teal-300"
                 />
-                200일 이동평균 위 종목만
+                Price above 200-day moving average
               </label>
               <label className="block text-sm">
-                편도 거래비용
+                One-way trading cost
                 <select
-                  aria-label="편도 거래비용"
+                  aria-label="One-way trading cost"
                   value={cost}
                   onChange={(e) => setCost(Number(e.target.value))}
                   className="ml-3 rounded border border-slate-600 bg-[#17212c] p-1"
@@ -302,24 +351,29 @@ export default function NasdaqScanner() {
                   ))}
                 </select>
                 <span className="block text-xs text-slate-400 mt-2">
-                  전략 왕복 {cost * 2}bp · 기준선 비용 0bp
+                  Strategy round trip {cost * 2} bps · benchmark 0 bps
                 </span>
               </label>
+              <button type="button" className="qs-primary-action w-full rounded-xl px-4 py-3 font-semibold"
+                onClick={() => setRetry((x) => x + 1)} disabled={!token || loading}>
+                {loading ? "Scanning…" : "Scan Stocks"}
+              </button>
             </section>
             <section className="card-dark p-5">
-              <h2 className="font-semibold">데이터 범위</h2>
+              <h2 className="font-semibold">Data coverage</h2>
               <dl className="mt-3 text-xs space-y-3 text-slate-400">
-                <div>가격 기준일: {shown?.asof || "—"}</div>
+                <div>Price date: {shown?.asof || "—"}</div>
                 <div>
-                  수집:{" "}
+                  Collected:{" "}
                   {shown
-                    ? `${shown.collectedCount} / ${shown.expectedCount}개`
+                    ? `${shown.collectedCount} / ${shown.expectedCount} stocks`
                     : "—"}
                 </div>
-                <div>당일 계산 가능: {shown?.evaluatedCount ?? "—"}개</div>
-                <div>출처: {shown?.source || "—"}</div>
-                <div>수집 시각: {shown?.fetchedAt || "—"}</div>
-                <div>목록 확인: {shown?.rosterObservedAt || "—"}</div>
+                <div>Evaluated: {shown?.evaluatedCount ?? "—"}</div>
+                <div>Source: {shown?.source || "—"}</div>
+                <div>Collected at: {shown?.fetchedAt || "—"}</div>
+                <div>Latest completed session: {shown?.expectedLatestSession || "—"}</div>
+                <div>Roster checked: {shown?.rosterObservedAt || "—"}</div>
               </dl>
               {shown && (
                 <a
@@ -328,7 +382,7 @@ export default function NasdaqScanner() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  현재 구성종목 보조 출처
+                  Supporting roster source
                 </a>
               )}
             </section>
@@ -341,13 +395,13 @@ export default function NasdaqScanner() {
                   onClick={() => setRetry((x) => x + 1)}
                   className="block underline mt-3"
                 >
-                  다시 조회
+                  Refresh scan
                 </button>
               </div>
             )}
             {loading && (
               <div role="status" className="card-dark p-5">
-                조건에 맞는 실데이터를 조회하고 있습니다.
+                Loading scan data…
               </div>
             )}
             {shown && shown.dataStatus !== "available" && (
@@ -356,55 +410,56 @@ export default function NasdaqScanner() {
                 className="border border-amber-400/50 rounded p-4 text-sm text-amber-200"
               >
                 {shown.dataStatus === "stale"
-                  ? "수집 시각이 96시간을 넘었습니다. 과거 스냅샷입니다."
-                  : "일부 종목만 수집됐습니다. 결과는 전체 NASDAQ-100을 대표하지 않습니다."}{" "}
-                누락 {Object.keys(shown.errors).length}개.
+                  ? shown.freshnessReason === "missing_latest_session"
+                    ? `The latest session ${shown.expectedLatestSession} is missing. Snapshot date: ${shown.latestSession}.`
+                    : "The snapshot is stale or has an invalid timestamp. Check collection status."
+                  : "Only part of the universe was collected. Results do not represent the full NASDAQ-100."}{" "}
+                Missing {Object.keys(shown.errors).length}.
               </div>
             )}
-            <section className="card-dark p-5">
-              <h2 className="font-semibold">스캔 종목 5일 성과 분석</h2>
+            <section className="card-dark p-5 qs-market-card">
+              <h2 className="font-semibold">Market trend · 5-day performance</h2>
               <p className="text-xs text-slate-400 mt-2">
-                조건에 맞았던 최근 252세션 종목-일 ·{" "}
-                {shown?.historyStart || "—"}~{shown?.asof || "—"} · 사후 평가
-                종료 {shown?.latestSession || "—"}
+                Matching stock-days in the last 252 sessions ·{" "}
+                {shown?.historyStart || "—"}~{shown?.asof || "—"} · retrospective evaluation
+                evaluation through {shown?.latestSession || "—"}
               </p>
               <div className="grid grid-cols-3 gap-2 mt-6">
                 {[
-                  ["평균 시장초과수익률", pct(shown?.stats.meanExcess5Pct)],
+                  ["Mean market excess return", pct(shown?.stats.meanExcess5Pct)],
                   [
-                    "성숙 관측 / 발생",
+                    "Excess-return outcomes / signals",
                     shown
                       ? `${shown.stats.matured} / ${shown.stats.signals}`
                       : "—",
                   ],
-                  ["최저 시장초과수익률", pct(shown?.stats.worstExcess5Pct)],
+                  ["Worst market excess return", pct(shown?.stats.worstExcess5Pct)],
                 ].map(([label, value]) => (
                   <div key={label}>
                     <p className="text-xs text-slate-400">{label}</p>
-                    <p className="mt-3 text-xl md:text-2xl font-semibold">
+                    <p className="mt-3 text-xl md:text-2xl font-semibold dot-matrix">
                       {value}
                     </p>
                   </div>
                 ))}
               </div>
               <p className="text-xs text-slate-400 mt-5">
-                {shown?.benchmark || "기준선 가격의 충분한 수집이 필요합니다."}{" "}
-                · 미성숙·결측 결과를 0으로 채우지 않습니다.
+                {shown?.benchmark || "Benchmark data is not yet available."}{" "}
+                · Pending and missing outcomes are not treated as zero.
               </p>
             </section>
-            <section className="card-dark p-5">
+            <section className="card-dark p-5 qs-signal-card">
               <h2 className="font-semibold">
-                조건 구간별 발생 건수·5일 초과수익률
+                Signal strength · counts and 5-day excess return by range
               </h2>
               <p className="text-xs text-slate-400 mt-2">
-                서로 겹치지 않는 구간 · 모든 Z/거래대금 구간 탐색 · 가격 $5·추세
-                체크박스만 공통 적용
+                Non-overlapping ranges · all Z-score and dollar-volume bands · price and trend filters applied consistently
               </p>
               <div className="overflow-x-auto mt-4">
                 <table className="w-full text-center text-xs">
                   <thead>
                     <tr>
-                      <th className="p-2">Z ↓ / 거래대금 →</th>
+                      <th className="p-2">Z-score ↓ / Dollar volume →</th>
                       {dollarLabels.map((s) => (
                         <th key={s} className="p-2 whitespace-nowrap">
                           {s}
@@ -424,7 +479,7 @@ export default function NasdaqScanner() {
                               <div
                                 className={`rounded p-3 min-w-[70px] ${v == null ? "bg-slate-700/30" : v >= 0 ? "bg-teal-400/20 text-teal-100" : "bg-orange-400/20 text-orange-100"}`}
                               >
-                                {cell ? `${cell.signals}건` : "—"}
+                                {cell ? `${cell.signals} signals` : "—"}
                                 <br />
                                 {pct(v)}
                               </div>
@@ -439,9 +494,9 @@ export default function NasdaqScanner() {
             </section>
             <section className="card-dark overflow-hidden">
               <h2 className="font-semibold p-5">
-                스캐닝 결과{" "}
+                Scan results{" "}
                 <span className="text-sm text-slate-400">
-                  {shown?.rows.length ?? "—"}개
+                  {shown?.rows.length ?? "—"} stocks
                 </span>
               </h2>
               <div className="max-h-[450px] overflow-auto">
@@ -449,11 +504,11 @@ export default function NasdaqScanner() {
                   <thead className="text-slate-400">
                     <tr>
                       {[
-                        "종목",
+                        "Stock",
                         "Z20",
-                        "거래량 배수",
-                        "평균 거래대금",
-                        "5일 순초과",
+                        "Volume multiple",
+                        "Avg. dollar volume",
+                        "5-day net excess",
                       ].map((s) => (
                         <th className="px-3 py-2 whitespace-nowrap" key={s}>
                           {s}
@@ -482,7 +537,7 @@ export default function NasdaqScanner() {
                             </span>
                           </button>
                         </td>
-                        <td className="p-3">{r.z20.toFixed(2)}</td>
+                        <td className="p-3 dot-matrix">{r.z20.toFixed(2)}</td>
                         <td className="p-3">{r.volumeRatio.toFixed(2)}×</td>
                         <td className="p-3">{usd(r.adv20)}</td>
                         <td className="p-3">{pct(r.excess5NetPct)}</td>
@@ -494,7 +549,7 @@ export default function NasdaqScanner() {
                           className="p-8 text-center text-slate-400"
                           colSpan={5}
                         >
-                          현재 수집 범위에서 조건을 충족한 종목이 없습니다.
+                          No stocks match the filters in the available data.
                         </td>
                       </tr>
                     )}
@@ -507,21 +562,20 @@ export default function NasdaqScanner() {
             <section className="card-dark p-5">
               <div className="flex justify-between gap-3">
                 <h2 className="font-semibold">
-                  {shown?.selected || "종목 선택"} · 캔들 차트
+                  {shown?.selected || "Select a stock"} · Candlestick chart
                 </h2>
               </div>
               <p className="text-xs text-slate-400 mt-2">
-                일봉 · 조정 OHLC · 최근 60세션
+                Daily · adjusted OHLC · last 60 sessions
               </p>
               <p className="text-xs text-slate-400 mt-2">
-                시총 대비 거래대금 비율은 당시 시총 자료가 없어 제공하지
-                않습니다.
+                Dollar volume as a share of market cap is unavailable because historical market-cap data is not available.
               </p>
               <Candles bars={shown?.chart || []} />
             </section>
             <section className="card-dark p-5">
-              <h2 className="font-semibold">거래량</h2>
-              <p className="text-xs text-slate-400 mb-4">백만 주</p>
+              <h2 className="font-semibold">Volume</h2>
+              <p className="text-xs text-slate-400 mb-4">Million shares</p>
               <div className="h-44">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={bars}>
@@ -534,17 +588,17 @@ export default function NasdaqScanner() {
                     <Tooltip />
                     <Bar
                       dataKey="volumeM"
-                      name="거래량(백만 주)"
-                      fill="#67d6ca"
+                      name="Volume (million shares)"
+                      fill="#43b77a"
                     />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </section>
             <section className="card-dark p-5">
-              <h2 className="font-semibold">거래대금 추이</h2>
+              <h2 className="font-semibold">Dollar volume trend</h2>
               <p className="text-xs text-slate-400 mb-4">
-                종가×거래량 근사치 · 백만 USD · 투자자별 수급 아님
+                Close × volume estimate · USD millions · not investor flow
               </p>
               <div className="h-44">
                 <ResponsiveContainer width="100%" height="100%">
@@ -560,7 +614,7 @@ export default function NasdaqScanner() {
                     <Line
                       type="linear"
                       dataKey="dollarM"
-                      name="거래대금(백만 USD)"
+                      name="Dollar volume (USD M)"
                       stroke="#edb36a"
                       dot={false}
                     />
@@ -569,10 +623,10 @@ export default function NasdaqScanner() {
               </div>
             </section>
             <section className="card-dark p-5 text-xs text-slate-400 space-y-3">
-              <h2 className="font-semibold text-slate-100">해석과 제한</h2>
+              <h2 className="font-semibold text-slate-100">Interpretation and limitations</h2>
               {(
                 shown?.warnings || [
-                  "현재 구성종목·비 PIT 데이터입니다. 운영 전략 승격이나 수익성 검증 결과가 아닙니다.",
+                  "Current roster, not point-in-time data. Not a validated strategy or profitability result.",
                 ]
               ).map((w) => (
                 <p key={w}>{w}</p>
@@ -580,6 +634,7 @@ export default function NasdaqScanner() {
             </section>
           </aside>
         </div>
+        </>}
       </main>
     </div>
   );
