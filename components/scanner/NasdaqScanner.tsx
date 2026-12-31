@@ -166,12 +166,18 @@ export default function NasdaqScanner() {
         })
         .then((r) => setData(r.data))
         .catch((e) => {
-          if (!controller.signal.aborted)
-            setError(
-              e.response?.status === 503
-                ? "스캐너 실데이터가 아직 연결되지 않았습니다. 수집·공급원 설정을 확인해야 합니다."
-                : "조회에 실패했습니다. 날짜·조건을 확인한 뒤 다시 시도하세요.",
-            );
+          if (!controller.signal.aborted) {
+            const detail = e.response?.data?.detail;
+            const message =
+              e.response?.status === 503 && detail === "NASDAQ-100 snapshot unavailable or invalid"
+                ? "백엔드에 NASDAQ-100 가격 스냅샷이 없습니다. NASDAQ 수집·저장 작업을 먼저 완료해야 합니다."
+                : e.response?.status === 503 && detail === "Public market-data source is not enabled"
+                  ? "백엔드의 공개 데이터 공급 설정이 꺼져 있습니다. 운영 설정을 확인해야 합니다."
+                  : e.response?.status === 503
+                    ? "NASDAQ-100 데이터 공급을 사용할 수 없습니다. 백엔드 응답을 확인하세요."
+                    : "조회에 실패했습니다. 날짜·조건을 확인한 뒤 다시 시도하세요.";
+            setError(message);
+          }
         })
         .finally(() => {
           if (!controller.signal.aborted) setLoading(false);
