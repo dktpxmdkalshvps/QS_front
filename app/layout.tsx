@@ -3,10 +3,10 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 
 export const metadata: Metadata = {
-  title: "QuantScreen | S&P 500 Stock Scanner",
+  title: "QuantScreen | NASDAQ-100 Stock Scanner",
   description:
-    "S&P 500 volume Z-score and average dollar-volume scanner with retrospective performance analysis",
-  keywords: "U.S. stocks, quantitative research, volume scanner, S&P 500",
+    "NASDAQ-100 volume Z-score and average dollar-volume scanner with retrospective performance analysis",
+  keywords: "U.S. stocks, quantitative research, volume scanner, NASDAQ-100",
   openGraph: {
     title: "QuantScreen",
     description: "A personal research dashboard for testing quantitative signals and risk filters",
