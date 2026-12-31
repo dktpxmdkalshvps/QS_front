@@ -48,7 +48,7 @@ type Data = {
   universe: string;
   asof: string;
   latestSession: string;
-  expectedLatestSession?: string;
+  
   freshnessReason?: string | null;
   fetchedAt: string;
   source: string;
@@ -372,7 +372,7 @@ export default function NasdaqScanner() {
                 <div>Evaluated: {shown?.evaluatedCount ?? "—"}</div>
                 <div>Source: {shown?.source || "—"}</div>
                 <div>Collected at: {shown?.fetchedAt || "—"}</div>
-                <div>Latest completed session: {shown?.expectedLatestSession || "—"}</div>
+                <div>Latest completed session: {shown?.latestSession || "—"}</div>
                 <div>Roster checked: {shown?.rosterObservedAt || "—"}</div>
               </dl>
               {shown && (
@@ -411,7 +411,7 @@ export default function NasdaqScanner() {
               >
                 {shown.dataStatus === "stale"
                   ? shown.freshnessReason === "missing_latest_session"
-                    ? `The latest session ${shown.expectedLatestSession} is missing. Snapshot date: ${shown.latestSession}.`
+                    ? `The latest session ${shown.latestSession} is missing. Snapshot date: ${shown.latestSession}.`
                     : "The snapshot is stale or has an invalid timestamp. Check collection status."
                   : "Only part of the universe was collected. Results do not represent the full NASDAQ-100."}{" "}
                 Missing {Object.keys(shown.errors).length}.
@@ -421,8 +421,7 @@ export default function NasdaqScanner() {
               <h2 className="font-semibold">Market trend · 5-day performance</h2>
               <p className="text-xs text-slate-400 mt-2">
                 Matching stock-days in the last 252 sessions ·{" "}
-                {shown?.historyStart || "—"}~{shown?.asof || "—"} · retrospective evaluation
-                evaluation through {shown?.latestSession || "—"}
+                {shown?.historyStart || "—"}~{shown?.asof || "—"} · retrospective evaluation through {shown?.latestSession || "—"}
               </p>
               <div className="grid grid-cols-3 gap-2 mt-6">
                 {[
