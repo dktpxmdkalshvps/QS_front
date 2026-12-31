@@ -225,9 +225,9 @@ export default function NasdaqScanner() {
           <form className="card-dark p-5 space-y-3" onSubmit={(e) => {
             e.preventDefault(); if (inputToken.trim()) { setToken(inputToken.trim()); setInputToken(""); }
           }}>
-            <h2 className="font-semibold">Research access</h2>
-            <p className="text-sm text-slate-400">Enter the research access token configured on the server. It stays in this page’s memory only.</p>
-            <input type="password" autoComplete="off" aria-label="Research access token" value={inputToken}
+            <h2 className="font-semibold">NASDAQ access</h2>
+            <p className="text-sm text-slate-400">Enter the NASDAQ access token configured on the server. It stays in this page’s memory only.</p>
+            <input type="password" autoComplete="off" aria-label="NASDAQ access token" value={inputToken}
               onChange={(e) => setInputToken(e.target.value)} className="rounded border border-slate-600 bg-slate-900 p-2" required />
             <button className="qs-primary-action rounded px-4 py-2" type="submit">Connect</button>
           </form>
