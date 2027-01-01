@@ -48,7 +48,7 @@ type Data = {
   universe: string;
   asof: string;
   latestSession: string;
-  
+  expectedLatestSession?: string;
   freshnessReason?: string | null;
   fetchedAt: string;
   source: string;
@@ -372,7 +372,8 @@ export default function NasdaqScanner() {
                 <div>Evaluated: {shown?.evaluatedCount ?? "—"}</div>
                 <div>Source: {shown?.source || "—"}</div>
                 <div>Collected at: {shown?.fetchedAt || "—"}</div>
-                <div>Latest completed session: {shown?.latestSession || "—"}</div>
+                <div>Latest completed session: {shown?.expectedLatestSession || "—"}</div>
+                <div>Snapshot session: {shown?.latestSession || "—"}</div>
                 <div>Roster checked: {shown?.rosterObservedAt || "—"}</div>
               </dl>
               {shown && (
@@ -411,9 +412,11 @@ export default function NasdaqScanner() {
               >
                 {shown.dataStatus === "stale"
                   ? shown.freshnessReason === "missing_latest_session"
-                    ? `The latest session ${shown.latestSession} is missing. Snapshot date: ${shown.latestSession}.`
+                    ? `The latest session ${shown.expectedLatestSession} is missing. Snapshot date: ${shown.latestSession}.`
                     : "The snapshot is stale or has an invalid timestamp. Check collection status."
-                  : "Only part of the universe was collected. Results do not represent the full NASDAQ-100."}{" "}
+                  : shown.evaluatedCount === 0
+                    ? "No stocks have calculable signals for this session. Check the data history and volume variance."
+                    : "Only part of the universe could be evaluated. Results do not represent the full NASDAQ-100."}{" "}
                 Missing {Object.keys(shown.errors).length}.
               </div>
             )}
