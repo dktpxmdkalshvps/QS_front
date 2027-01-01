@@ -407,6 +407,7 @@ export default function NasdaqScanner() {
             )}
             {shown && shown.dataStatus !== "available" && (
               <div
+                data-testid="nasdaq-data-warning"
                 role="alert"
                 className="border border-amber-400/50 rounded p-4 text-sm text-amber-200"
               >
