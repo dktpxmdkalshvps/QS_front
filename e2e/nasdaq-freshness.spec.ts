@@ -41,7 +41,7 @@ for (const scenario of [
     await page.getByRole("button", { name: "Connect" }).click();
     await expect(page.getByText("Latest completed session: 2026-12-31")).toBeVisible();
     await expect(page.getByText("Snapshot session: " + scenario.data.latestSession)).toBeVisible();
-    if (scenario.alert) await expect(page.getByRole("alert")).toContainText(scenario.alert);
-    else await expect(page.getByRole("alert")).toHaveCount(0);
+    if (scenario.alert) await expect(page.getByTestId("nasdaq-data-warning")).toContainText(scenario.alert);
+    else await expect(page.getByTestId("nasdaq-data-warning")).toHaveCount(0);
   });
 }
