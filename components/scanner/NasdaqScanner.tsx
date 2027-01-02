@@ -52,6 +52,7 @@ type Data = {
   freshnessReason?: string | null;
   fetchedAt: string;
   source: string;
+  storage?: string | null;
   rosterSource: string;
   rosterObservedAt: string;
   dataStatus: string;
@@ -81,6 +82,7 @@ const usd = (v: number) =>
   }).format(v);
 const zLabels = ["< 0", "0 ~ 1", "1 ~ 2", "2 ~ 3", "≥ 3"];
 const dollarLabels = ["< $20M", "$20M~50M", "$50M~100M", "≥ $100M"];
+const NASDAQ_SOURCE = "alpaca_sip_adjusted_current_ndx_v1";
 
 function Candles({ bars }: { bars: Candle[] }) {
   if (!bars.length)
@@ -172,7 +174,22 @@ export default function NasdaqScanner() {
           headers: { Authorization: `Bearer ${token}` },
           signal: controller.signal,
         })
-        .then((r) => setData(r.data))
+        .then((r) => {
+          if (controller.signal.aborted) return;
+          const response = r.data;
+          if (
+            response?.universe !== "NASDAQ-100" ||
+            response?.source !== NASDAQ_SOURCE ||
+            response?.storage !== "postgresql"
+          ) {
+            setData(null);
+            setError(
+              "Data-source validation failed. Only Alpaca PostgreSQL snapshots are accepted. Yahoo data is blocked."
+            );
+            return;
+          }
+          setData(response);
+        })
         .catch((e) => {
           if (!controller.signal.aborted)
             setError(
@@ -390,7 +407,7 @@ export default function NasdaqScanner() {
           </aside>
           <section className="min-w-0 space-y-5">
             {error && (
-              <div role="alert" className="card-dark p-5 text-amber-200">
+              <div data-testid="nasdaq-response-error" role="alert" className="card-dark p-5 text-amber-200">
                 {error}
                 <button
                   onClick={() => setRetry((x) => x + 1)}
